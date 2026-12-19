@@ -24,6 +24,7 @@ A full-stack Property and Rental Management System built for **Island Homes Prop
 
 ## Architecture & Folder Structure
 
+```text
 Island_Property_TT/
 ├── client/                  # React + Vite frontend
 │   └── src/
