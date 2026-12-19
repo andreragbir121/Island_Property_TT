@@ -1,12 +1,14 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import ProtectedRoute from './components/ProtectedRoute';
+import LoginPage from './pages/LoginPage';
+import RegisterPage from './pages/RegisterPage';
 
 function Placeholder({ title, subtitle }) {
   return (
     <div className="card">
       <h1>{title}</h1>
-      <p style={{ color: '#52606d', marginTop: '0.5rem' }}>{subtitle}</p>
+      <p style={{ color: 'var(--text-muted)', marginTop: '6px' }}>{subtitle}</p>
     </div>
   );
 }
@@ -17,17 +19,8 @@ export default function App() {
       <Navbar />
       <main className="container main-content">
         <Routes>
-          <Route
-            path="/"
-            element={
-              <Placeholder
-                title="Vacant Rental Listings"
-                subtitle="Search apartments, houses, townhouses, and commercial units across Trinidad & Tobago."
-              />
-            }
-          />
-          <Route path="/login" element={<Placeholder title="Login" subtitle="Sign in to your account." />} />
-          <Route path="/register" element={<Placeholder title="Create Tenant Account" subtitle="Register to apply for vacant units." />} />
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/register" element={<RegisterPage />} />
 
           <Route
             path="/tenant"
