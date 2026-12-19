@@ -13,7 +13,7 @@ export default function Navbar() {
   return (
     <header className="navbar">
       <div className="container nav-inner">
-        <Link to="/" className="brand">Island_Property_TT</Link>
+        <Link to="/" className="brand">Island Property TT</Link>
 
         <nav className="nav-links">
           <Link to="/">Listings</Link>

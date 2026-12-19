@@ -1,0 +1,96 @@
+/* Simple deep ocean blue theme using semantic CSS variables and Flexbox/Grid
+   References:
+   - Google Fonts (Poppins): https://fonts.google.com/specimen/Poppins
+   - MDN CSS Custom Properties: https://developer.mozilla.org/en-US/docs/Web/CSS/Using_CSS_custom_properties */
+
+:root {
+  --primary: #0f52ba;
+  --primary-dark: #0b3d91;
+  --primary-deep: #072b66;
+  --primary-light: #e3edfc;
+  --bg: #f2f6fd;
+  --surface: #ffffff;
+  --text: #172e52;
+  --text-muted: #647b9c;
+  --border: #cbdaf0;
+  --danger: #dc2626;
+  --success: #16a34a;
+}
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.container {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* Navbar */
+.navbar {
+  background-color: var(--primary);
+  color: var(--surface);
+  padding: 14px 0;
+}
+
+.nav-inner {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.brand {
+  color: var(--surface);
+  font-size: 1.2rem;
+  font-weight: 700;
+  text-decoration: none;
+  border-radius: 6px;
+  padding: 2px 6px;
+}
+
+.brand:focus-visible {
+  outline: 2px solid var(--surface);
+  outline-offset: 2px;
+  background-color: rgba(255, 255, 255, 0.15);
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 14px;
+}
+
+.nav-links a {
+  color: var(--surface);
+  text-decoration: none;
+  font-size: 0.95rem;
+  padding: 5px 10px;
+  border-radius: 6px;
+  transition: background-color 0.15s ease;
+}
+
+.nav-links a:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.nav-links a:focus,
+.nav-links a:focus-visible,
+.nav-links button:focus,
+.nav-links button:focus-visible {
+  outline: 2px solid var(--surface);
+  outline-offset: 2px;
+  background-color: var(--primary-dark);
+}
