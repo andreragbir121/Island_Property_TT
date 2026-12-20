@@ -1,5 +1,3 @@
-// Controlled form & effect-based data fetching adapted from React docs:
-// https://react.dev/reference/react/useEffect
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '../services/api';
