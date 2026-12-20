@@ -4,6 +4,10 @@ import helmet from 'helmet';
 import morgan from 'morgan';
 import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
+import listingRoutes from './routes/listingRoutes.js';
+import propertyRoutes from './routes/propertyRoutes.js';
+import unitRoutes from './routes/unitRoutes.js'
+
 
 const app = express();
 
@@ -32,6 +36,9 @@ app.get('/api/v1/health', (req, res) => {
 // API routes
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/users', userRoutes);
+app.use('/api/v1/listings', listingRoutes);
+app.use('/api/v1/properties', propertyRoutes);
+app.use('/api/v1/units', unitRoutes);
 
 // 404 handler for unknown API routes
 app.use((req, res) => {
