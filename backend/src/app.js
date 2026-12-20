@@ -1,0 +1,47 @@
+import express from 'express';
+import cors from 'cors';
+import helmet from 'helmet';
+import morgan from 'morgan';
+
+const app = express();
+
+// Security & logging middleware
+app.use(helmet());
+app.use(
+  cors({
+    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
+    credentials: true,
+  })
+);
+if (process.env.NODE_ENV !== 'test') {
+  app.use(morgan('dev'));
+}
+app.use(express.json({ limit: '10kb' }));
+
+// Health check route
+app.get('/api/v1/health', (req, res) => {
+  res.json({
+    success: true,
+    message: 'Island_Property_TT API is running',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// 404 handler for unknown API routes
+app.use((req, res) => {
+  res.status(404).json({
+    success: false,
+    error: `Route not found: ${req.method} ${req.originalUrl}`,
+  });
+});
+
+// Global error handler
+app.use((err, req, res, next) => {
+  const status = err.statusCode || 500;
+  res.status(status).json({
+    success: false,
+    error: err.message || 'Internal server error',
+  });
+});
+
+export default app;
