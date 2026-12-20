@@ -4,15 +4,10 @@ import ProtectedRoute from './components/ProtectedRoute';
 import ListingsPage from './pages/ListingsPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-
-function Placeholder({ title, subtitle }) {
-  return (
-    <div className="card">
-      <h1>{title}</h1>
-      <p style={{ color: 'var(--text-muted)', marginTop: '6px' }}>{subtitle}</p>
-    </div>
-  );
-}
+import ProfilePage from './pages/ProfilePage';
+import TenantDashboard from './pages/TenantDashboard';
+import ManagerDashboard from './pages/ManagerDashboard';
+import AdminDashboard from './pages/AdminDashboard';
 
 export default function App() {
   return (
@@ -28,7 +23,7 @@ export default function App() {
             path="/tenant"
             element={
               <ProtectedRoute allowedRoles={['Tenant']}>
-                <Placeholder title="Tenant Dashboard" subtitle="View your lease, balance, payments, and maintenance requests." />
+                <TenantDashboard />
               </ProtectedRoute>
             }
           />
@@ -36,7 +31,7 @@ export default function App() {
             path="/manager"
             element={
               <ProtectedRoute allowedRoles={['Property Manager']}>
-                <Placeholder title="Property Manager Dashboard" subtitle="Manage your properties, leases, payments, and maintenance." />
+                <ManagerDashboard />
               </ProtectedRoute>
             }
           />
@@ -44,7 +39,7 @@ export default function App() {
             path="/admin"
             element={
               <ProtectedRoute allowedRoles={['Administrator']}>
-                <Placeholder title="Administrator Dashboard" subtitle="Company-wide metrics, properties, and user management." />
+                <AdminDashboard />
               </ProtectedRoute>
             }
           />
@@ -52,7 +47,7 @@ export default function App() {
             path="/profile"
             element={
               <ProtectedRoute>
-                <Placeholder title="My Profile" subtitle="Update your name, phone number, or password." />
+                <ProfilePage />
               </ProtectedRoute>
             }
           />

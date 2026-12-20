@@ -7,7 +7,11 @@ import userRoutes from './routes/userRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
 import propertyRoutes from './routes/propertyRoutes.js';
 import unitRoutes from './routes/unitRoutes.js'
-
+import applicationRoutes from './routes/applicationRoutes.js';
+import leaseRoutes from './routes/leaseRoutes.js';
+import paymentRoutes from './routes/paymentRoutes.js';
+import maintenanceRoutes from './routes/maintenanceRoutes.js';
+import dashboardRoutes from './routes/dashboardRoutes.js';
 
 const app = express();
 
@@ -39,6 +43,11 @@ app.use('/api/v1/users', userRoutes);
 app.use('/api/v1/listings', listingRoutes);
 app.use('/api/v1/properties', propertyRoutes);
 app.use('/api/v1/units', unitRoutes);
+app.use('/api/v1/applications', applicationRoutes);
+app.use('/api/v1/leases', leaseRoutes);
+app.use('/api/v1/payments', paymentRoutes);
+app.use('/api/v1/maintenance', maintenanceRoutes);
+app.use('/api/v1/dashboard', dashboardRoutes);
 
 // 404 handler for unknown API routes
 app.use((req, res) => {
