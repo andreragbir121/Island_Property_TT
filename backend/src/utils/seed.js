@@ -132,7 +132,6 @@ async function seed() {
 
     console.log('Seed completed successfully.');
     console.log('Demo logins (password for all: Password123):');
-    console.log('  Admin:   admin@islandproperty.tt');
     console.log('  Manager: manager@islandproperty.tt');
     console.log('  Tenant:  tenant@islandproperty.tt');
 

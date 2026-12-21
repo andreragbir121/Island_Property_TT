@@ -6,12 +6,13 @@ import authRoutes from './routes/authRoutes.js';
 import userRoutes from './routes/userRoutes.js';
 import listingRoutes from './routes/listingRoutes.js';
 import propertyRoutes from './routes/propertyRoutes.js';
-import unitRoutes from './routes/unitRoutes.js'
+import unitRoutes from './routes/unitRoutes.js';
 import applicationRoutes from './routes/applicationRoutes.js';
 import leaseRoutes from './routes/leaseRoutes.js';
 import paymentRoutes from './routes/paymentRoutes.js';
 import maintenanceRoutes from './routes/maintenanceRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
+import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
@@ -49,21 +50,8 @@ app.use('/api/v1/payments', paymentRoutes);
 app.use('/api/v1/maintenance', maintenanceRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 
-// 404 handler for unknown API routes
-app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    error: `Route not found: ${req.method} ${req.originalUrl}`,
-  });
-});
-
-// Global error handler
-app.use((err, req, res, next) => {
-  const status = err.statusCode || 500;
-  res.status(status).json({
-    success: false,
-    error: err.message || 'Internal server error',
-  });
-});
+// 404 & global error handlers
+app.use(notFoundHandler);
+app.use(errorHandler);
 
 export default app;
