@@ -38,19 +38,20 @@ export async function recordPayment(payload, recordedBy) {
 
   return Payment.create({
     ...payload,
+    tenantId: lease.tenantId,
     recordedBy,
-    status: 'Completed',
   });
 }
 
 export async function voidPayment(paymentId, voidReason) {
   const payment = await Payment.findById(paymentId);
   if (!payment) throw createError('Payment not found', 404);
-  if (payment.status === 'Voided') {
+  if (payment.isVoided) {
     throw createError('Payment is already voided', 409);
   }
 
-  payment.status = 'Voided';
+  payment.isVoided = true;
+  payment.voidedAt = new Date();
   if (voidReason) payment.voidReason = voidReason;
   await payment.save();
 
