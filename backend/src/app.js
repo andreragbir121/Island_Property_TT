@@ -13,7 +13,7 @@ import paymentRoutes from './routes/paymentRoutes.js';
 import maintenanceRoutes from './routes/maintenanceRoutes.js';
 import dashboardRoutes from './routes/dashboardRoutes.js';
 import { notFoundHandler, errorHandler } from './middleware/errorHandler.js';
-
+import { apiLimiter, authLimiter } from './middleware/rateLimit.js';
 const app = express();
 
 // Security & logging middleware
@@ -37,6 +37,14 @@ app.get('/api/v1/health', (req, res) => {
     timestamp: new Date().toISOString(),
   });
 });
+
+app.use(express.json({ limit: '10kb' }));
+
+// Rate limiting
+if (process.env.NODE_ENV !== 'test') {
+  app.use('/api', apiLimiter);
+  app.use('/api/v1/auth', authLimiter);
+}
 
 // API routes
 app.use('/api/v1/auth', authRoutes);
