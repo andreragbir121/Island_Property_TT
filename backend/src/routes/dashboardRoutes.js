@@ -6,5 +6,8 @@ const router = Router();
 router.use(protect);
 
 router.get('/summary', getSummary);
+router.get('/tenant', getSummary);
+router.get('/manager', getSummary);
+router.get('/admin', getSummary);
 
 export default router;

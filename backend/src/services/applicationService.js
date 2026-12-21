@@ -32,19 +32,26 @@ export async function createApplication(tenantId, payload) {
   const duplicate = await Application.findOne({
     tenantId,
     unitId: payload.unitId,
-    status: 'Pending',
+    status: { $in: ['Submitted', 'Under review'] },
   });
-  if (duplicate) throw createError('You already have a pending application for this unit', 409);
+  if (duplicate) throw createError('You already have an active application for this unit', 409);
 
-  return Application.create({ ...payload, tenantId, status: 'Pending' });
+  return Application.create({
+    unitId: payload.unitId,
+    message: payload.message || '',
+    tenantId,
+  });
 }
 
-export async function updateApplicationStatus(applicationId, { status, reviewNotes }) {
+export async function updateApplicationStatus(applicationId, { status }, reviewerId) {
   const application = await Application.findById(applicationId);
   if (!application) throw createError('Application not found', 404);
 
   application.status = status;
-  if (reviewNotes !== undefined) application.reviewNotes = reviewNotes;
+  if (reviewerId) {
+    application.reviewedBy = reviewerId;
+    application.reviewedAt = new Date();
+  }
   await application.save();
 
   return application;
