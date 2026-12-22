@@ -2,10 +2,10 @@ import { useState } from 'react';
 import api from '../services/api';
 import { useFetch } from '../hooks/useFetch';
 
-const REGIONS = ['Port of Spain', 'San Fernando', 'Chaguanas', 'Arima', 'Tobago'];
+const REGIONS = ['Port of Spain', 'San Fernando', 'Siparia', 'Chaguanas', 'Point Fortin', 'Diego Martin', 'Arima', 'Tobago'];
 const PROPERTY_TYPES = ['Apartment', 'House', 'Townhouse', 'Commercial'];
 const PAYMENT_METHODS = ['Cash', 'Bank transfer', 'Cheque'];
-const MAINT_STATUSES = ['Open', 'Assigned', 'In progress', 'Resolved', 'Closed'];
+const MAINT_STATUSES = ['Open', 'In progress', 'Resolved', 'Closed'];
 
 export default function ManagerDashboard() {
   const { data: stats, loading, error, refetch } = useFetch('/dashboard/manager');

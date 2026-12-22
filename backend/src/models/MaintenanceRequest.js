@@ -38,7 +38,7 @@ const maintenanceRequestSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['Open', 'Assigned', 'In progress', 'Resolved', 'Closed'],
+      enum: ['Open', 'In progress', 'Resolved', 'Closed'],
       default: 'Open',
     },
   },
