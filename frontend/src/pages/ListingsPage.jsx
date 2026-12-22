@@ -211,7 +211,7 @@ export default function ListingsPage() {
               <article key={unit._id} className="card">
                 <span className="badge">{unit.propertyId?.region || 'T&T'}</span>
                 <h2 style={{ marginTop: '8px' }}>
-                  {unit.propertyId?.name || 'Property'} — Unit {unit.unitNumber}
+                  {unit.propertyId?.name || 'Property'} : Unit {unit.unitNumber}
                 </h2>
                 <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '8px' }}>
                   {unit.propertyId?.address}

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import api from '../services/api';
 import { useFetch } from '../hooks/useFetch';
 
-const REGIONS = ['Port of Spain', 'San Fernando', 'Siparia', 'Chaguanas', 'Point Fortin', 'Diego Martin', 'Arima', 'Tobago'];
+const REGIONS = ['Port of Spain', 'San Fernando', 'Siparia', 'Chaguanas', 'Point Fortin', 'Princes Town', 'Diego Martin', 'Arima', 'Tobago'];
 const PROPERTY_TYPES = ['Apartment', 'House', 'Townhouse', 'Commercial'];
 const PAYMENT_METHODS = ['Cash', 'Bank transfer', 'Cheque'];
 const MAINT_STATUSES = ['Open', 'In progress', 'Resolved', 'Closed'];
@@ -404,12 +404,12 @@ export default function ManagerDashboard() {
                     <td>{a.tenantId?.name || a.tenantId}</td>
                     <td>{a.unitId?.unitNumber || a.unitId}</td>
                     <td><span className="badge">{a.status}</span></td>
-                    <td style={{ display: 'flex', gap: '6px' }}>
+                    <td>
                       {['Submitted', 'Under review'].includes(a.status) && (
-                        <>
+                        <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                           <button className="btn btn-sm" onClick={() => handleAppDecision(a._id, 'Approved')}>Approve</button>
                           <button className="btn btn-sm btn-danger" onClick={() => handleAppDecision(a._id, 'Rejected')}>Reject</button>
-                        </>
+                        </div>
                       )}
                     </td>
                   </tr>
@@ -436,14 +436,14 @@ export default function ManagerDashboard() {
                     <td>{new Date(l.startDate).toLocaleDateString()} – {new Date(l.endDate).toLocaleDateString()}</td>
                     <td>${Number(l.monthlyRent).toLocaleString()}</td>
                     <td><span className="badge">{l.status}</span></td>
-                    <td style={{ display: 'flex', gap: '6px' }}>
+                    <td> <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
                       {l.status === 'Draft' && (
                         <button className="btn btn-sm" onClick={() => handleLeaseStatus(l._id, 'Active')}>Activate</button>
                       )}
                       {l.status === 'Active' && (
                         <button className="btn btn-sm btn-danger" onClick={() => handleLeaseStatus(l._id, 'Terminated')}>Terminate</button>
                       )}
-                    </td>
+                    </div></td>
                   </tr>
                 ))}
               </tbody>

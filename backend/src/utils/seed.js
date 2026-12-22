@@ -25,14 +25,6 @@ async function seed() {
     ]);
 
     // 1. Create demo users 
-    const admin = await User.create({
-      name: 'Andre Admin',
-      email: 'admin@islandproperty.tt',
-      phone: '868-728-5702',
-      password: 'Password123',
-      role: 'Administrator',
-    });
-
     const manager = await User.create({
       name: 'Maria Manager',
       email: 'manager@islandproperty.tt',

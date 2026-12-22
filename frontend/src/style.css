@@ -132,6 +132,7 @@ h2 {
 
 .btn:hover {
   background-color: var(--primary-dark);
+  color: var(--surface);
 }
 
 .btn:disabled {
