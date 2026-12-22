@@ -1,6 +1,7 @@
 import Application from '../models/Application.js';
 import Unit from '../models/Unit.js';
 import Property from '../models/Property.js';
+import Lease from '../models/Lease.js';
 
 function createError(message, statusCode) {
   const err = new Error(message);
@@ -32,7 +33,7 @@ export async function createApplication(tenantId, payload) {
   const duplicate = await Application.findOne({
     tenantId,
     unitId: payload.unitId,
-    status: { $in: ['Submitted', 'Under review'] },
+    status: { $in: ['Submitted', 'Under review', 'Approved'] },
   });
   if (duplicate) throw createError('You already have an active application for this unit', 409);
 
@@ -53,6 +54,32 @@ export async function updateApplicationStatus(applicationId, { status }, reviewe
     application.reviewedAt = new Date();
   }
   await application.save();
+
+  if (status === 'Approved') {
+    const unit = await Unit.findById(application.unitId);
+    const existingLease = await Lease.findOne({
+      unitId: application.unitId,
+      status: 'Active',
+    });
+
+    if (unit && !existingLease) {
+      const startDate = new Date();
+      const endDate = new Date();
+      endDate.setFullYear(endDate.getFullYear() + 1);
+
+      await Lease.create({
+        unitId: application.unitId,
+        tenantId: application.tenantId,
+        startDate,
+        endDate,
+        monthlyRent: unit.monthlyRent ?? unit.rent,
+        status: 'Active',
+      });
+
+      unit.status = 'Occupied';
+      await unit.save();
+    }
+  }
 
   return application;
 }

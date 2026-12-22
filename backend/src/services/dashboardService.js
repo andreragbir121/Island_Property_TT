@@ -8,20 +8,20 @@ import MaintenanceRequest from '../models/MaintenanceRequest.js';
 
 export async function getDashboardSummary(user) {
   if (user.role === 'Administrator') {
-    const [totalUsers, totalProperties, totalUnits, vacantUnits, activeLeases, pendingApplications, openMaintenance, paymentAgg] =
-      await Promise.all([
-        User.countDocuments(),
-        Property.countDocuments(),
-        Unit.countDocuments(),
-        Unit.countDocuments({ status: 'Vacant' }),
-        Lease.countDocuments({ status: 'Active' }),
-        Application.countDocuments({ status: 'Pending' }),
-        MaintenanceRequest.countDocuments({ status: { $in: ['Open', 'In Progress'] } }),
-        Payment.aggregate([
-          { $match: { status: 'Completed' } },
-          { $group: { _id: null, totalCollected: { $sum: '$amount' } } },
-        ]),
-      ]);
+    const [ totalUsers, totalProperties, totalUnits, vacantUnits, activeLeases, pendingApplications, openMaintenance,paymentAgg,] = 
+    await Promise.all([
+      User.countDocuments(),
+      Property.countDocuments(),
+      Unit.countDocuments(),
+      Unit.countDocuments({ status: 'Vacant' }),
+      Lease.countDocuments({ status: 'Active' }),
+      Application.countDocuments({ status: { $in: ['Submitted', 'Under review'] } }),
+      MaintenanceRequest.countDocuments({ status: { $in: ['Open', 'In Progress'] } }),
+      Payment.aggregate([
+        { $match: { isVoided: false } },
+        { $group: { _id: null, totalCollected: { $sum: '$amount' } } },
+      ]),
+    ]);
 
     return {
       totalUsers,
@@ -44,10 +44,16 @@ export async function getDashboardSummary(user) {
     const leaseIds = leases.map((l) => l._id);
 
     const [pendingApplications, openMaintenance, paymentAgg] = await Promise.all([
-      Application.countDocuments({ unitId: { $in: unitIds }, status: 'Pending' }),
-      MaintenanceRequest.countDocuments({ unitId: { $in: unitIds }, status: { $in: ['Open', 'In Progress'] } }),
+      Application.countDocuments({
+        unitId: { $in: unitIds },
+        status: { $in: ['Submitted', 'Under review'] },
+      }),
+      MaintenanceRequest.countDocuments({
+        unitId: { $in: unitIds },
+        status: { $in: ['Open', 'In Progress'] },
+      }),
       Payment.aggregate([
-        { $match: { leaseId: { $in: leaseIds }, status: 'Completed' } },
+        { $match: { leaseId: { $in: leaseIds }, isVoided: false } },
         { $group: { _id: null, totalCollected: { $sum: '$amount' } } },
       ]),
     ]);
@@ -63,16 +69,37 @@ export async function getDashboardSummary(user) {
     };
   }
 
-  // Tenant summary
-  const [activeLeases, pendingApplications, openMaintenance] = await Promise.all([
-    Lease.countDocuments({ tenantId: user._id, status: 'Active' }),
-    Application.countDocuments({ tenantId: user._id, status: 'Pending' }),
-    MaintenanceRequest.countDocuments({ tenantId: user._id, status: { $in: ['Open', 'In Progress'] } }),
+  // Tenant dashboard
+  const [applications, activeLease, maintenanceRequests] = await Promise.all([
+    Application.find({ tenantId: user._id })
+      .populate({
+        path: 'unitId',
+        populate: { path: 'propertyId', select: 'name address region type' },
+      })
+      .sort({ createdAt: -1 }),
+    Lease.findOne({ tenantId: user._id, status: 'Active' })
+      .populate({
+        path: 'unitId',
+        populate: { path: 'propertyId', select: 'name address region type' },
+      }),
+    MaintenanceRequest.find({ tenantId: user._id }).sort({ createdAt: -1 }),
   ]);
 
+  const payments = activeLease
+    ? await Payment.find({ leaseId: activeLease._id }).sort({ paymentDate: -1 })
+    : [];
+
   return {
-    activeLeases,
-    pendingApplications,
-    openMaintenance,
+    activeLease,
+    activeLeases: activeLease ? 1 : 0,
+    applications,
+    pendingApplications: applications.filter((a) =>
+      ['Submitted', 'Under review'].includes(a.status)
+    ).length,
+    payments,
+    maintenanceRequests,
+    openMaintenance: maintenanceRequests.filter((m) =>
+      ['Open', 'In Progress'].includes(m.status)
+    ).length,
   };
 }

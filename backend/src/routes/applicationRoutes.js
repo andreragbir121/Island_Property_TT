@@ -23,5 +23,12 @@ router.patch(
   validate,
   setApplicationStatus
 );
+router.patch(
+  '/:id/review',
+  authorize('Property Manager', 'Administrator'),
+  updateApplicationStatusRules,
+  validate,
+  setApplicationStatus
+);
 
 export default router;
