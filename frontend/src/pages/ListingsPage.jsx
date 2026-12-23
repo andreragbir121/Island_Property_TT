@@ -232,9 +232,13 @@ export default function ListingsPage() {
                     
                     <div style={{ marginTop: 'auto', paddingTop: '12px' }}>
                       <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '12px' }}> TTD ${Number(unit.monthlyRent).toLocaleString()} / month</p>
-                      (!isAuthenticated || user?.role === 'Tenant') && (
-                        <button className="btn btn-sm"onClick={() => handleApply(unit._id, isHouse)}>
-                          {isAuthenticated ? isHouse ? 'Apply for House' : 'Apply for Unit' : 'Login to Apply'} </button> )}</div> </article>
+                      {(!isAuthenticated || user?.role === 'Tenant') && (
+                        <button className="btn btn-sm" onClick={() => handleApply(unit._id, isHouse)}>
+                          {isAuthenticated ? (isHouse ? 'Apply for House' : 'Apply for Unit') : 'Login to Apply'}
+                        </button>
+                      )}
+                    </div>
+                  </article>
               );
             })}
           </div>
