@@ -532,7 +532,7 @@ export default function ManagerDashboard() {
                   <option value="">Select active lease...</option>
                   {(leases || []).filter((l) => l.status === 'Active').map((l) => (
                     <option key={l._id} value={l._id}>
-                      {l.tenantId?.name || 'Tenant'} — Unit {l.unitId?.unitNumber || ''}
+                      {l.tenantId?.name || 'Tenant'} : Unit {l.unitId?.unitNumber || ''}
                     </option>
                   ))}
                 </select>
