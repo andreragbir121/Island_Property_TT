@@ -6,6 +6,33 @@ import Application from '../models/Application.js';
 import Payment from '../models/Payment.js';
 import MaintenanceRequest from '../models/MaintenanceRequest.js';
 
+function calculateLeaseBalance(lease, payments = []) {
+  const now = new Date();
+  const start = new Date(lease.startDate || now);
+
+  // Count billing months from lease startDate through the current month (inclusive)
+  const monthsElapsed = Math.max(
+    1,
+    (now.getFullYear() - start.getFullYear()) * 12 +
+      (now.getMonth() - start.getMonth()) +
+      1
+  );
+
+  const monthly = Number(lease.monthlyRent || 0);
+  const totalExpected = monthsElapsed * monthly;
+  const totalPaid = payments
+    .filter((p) => !p.isVoided)
+    .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+  const outstandingBalance = Math.max(0, totalExpected - totalPaid);
+
+  const nextDueDate =
+    outstandingBalance > 0
+      ? new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+      : new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString();
+
+  return { outstandingBalance, nextDueDate, totalPaid, monthsElapsed };
+}
 export async function getDashboardSummary(user) {
  if (user.role === 'Administrator') {
     const currentPeriod = new Date().toISOString().slice(0, 7); 
@@ -166,7 +193,7 @@ if (user.role === 'Property Manager') {
     };
   }
 
-  // Tenant dashboard
+// Tenant dashboard
   const [applications, activeLease, maintenanceRequests] = await Promise.all([
     Application.find({ tenantId: user._id })
       .populate({
@@ -186,6 +213,36 @@ if (user.role === 'Property Manager') {
     ? await Payment.find({ leaseId: activeLease._id }).sort({ paymentDate: -1 })
     : [];
 
+  let outstandingBalance = 0;
+  let nextDueDate = null;
+
+  if (activeLease) {
+    const now = new Date();
+    const start = new Date(activeLease.startDate);
+    const monthly = Number(activeLease.monthlyRent || 0);
+
+    // Count billing months from lease startDate through current month
+    const monthsElapsed = Math.max(
+      1,
+      (now.getFullYear() - start.getFullYear()) * 12 +
+        (now.getMonth() - start.getMonth()) +
+        1
+    );
+
+    const totalExpected = monthsElapsed * monthly;
+    const totalPaid = payments
+      .filter((p) => !p.isVoided)
+      .reduce((sum, p) => sum + Number(p.amount || 0), 0);
+
+    outstandingBalance = Math.max(0, totalExpected - totalPaid);
+
+    // If they owe money, rent is due now
+    nextDueDate =
+      outstandingBalance > 0
+        ? new Date(now.getFullYear(), now.getMonth(), 1).toISOString()
+        : new Date(now.getFullYear(), now.getMonth() + 1, 1).toISOString();
+  }
+
   return {
     activeLease,
     activeLeases: activeLease ? 1 : 0,
@@ -194,9 +251,12 @@ if (user.role === 'Property Manager') {
       ['Submitted', 'Under review'].includes(a.status)
     ).length,
     payments,
+    outstandingBalance,
+    nextDueDate,
     maintenanceRequests,
     openMaintenance: maintenanceRequests.filter((m) =>
       ['Open', 'Assigned', 'In progress'].includes(m.status)
     ).length,
   };
+
 }

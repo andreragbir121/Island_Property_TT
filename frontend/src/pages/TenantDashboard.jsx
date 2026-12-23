@@ -95,10 +95,9 @@ export default function TenantDashboard() {
         </div>
         <div className="stat-card">
           <div className="stat-label">Next Rent Due</div>
-          <div className="stat-value" style={{ fontSize: '1.15rem' }}>
-            {dashboard?.nextDueDate || 'No active lease'}
-          </div>
+          <div className="stat-value" style={{ fontSize: '1.15rem' }}>{lease ? (dashboard?.nextDueDate ? new Date(dashboard.nextDueDate).toLocaleDateString() : 'Not scheduled yet') : 'No active lease'}</div>
         </div>
+        
         <div className="stat-card">
           <div className="stat-label">Outstanding Balance</div>
           <div className="stat-value">
