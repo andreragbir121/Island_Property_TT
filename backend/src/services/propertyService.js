@@ -14,7 +14,21 @@ export async function listPropertiesForUser(user) {
 }
 
 export async function createProperty(payload, managerId) {
-  return Property.create({ ...payload, managerId });
+  const { bedrooms, bathrooms, monthlyRent, ...propertyData } = payload;
+  const property = await Property.create({ ...propertyData, managerId });
+
+  if (property.type === 'House' && Number(monthlyRent) > 0) {
+    await Unit.create({
+      propertyId: property._id,
+      unitNumber: 'House',
+      bedrooms: Number(bedrooms ?? 1),
+      bathrooms: Number(bathrooms ?? 1),
+      monthlyRent: Number(monthlyRent),
+      status: 'Vacant',
+    });
+  }
+
+  return property;
 }
 
 export async function deleteProperty(propertyId) {

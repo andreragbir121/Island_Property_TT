@@ -3,7 +3,7 @@ import api from '../services/api';
 import { useFetch } from '../hooks/useFetch';
 
 const ROLES = ['Tenant', 'Property Manager', 'Administrator'];
-const TT_PHONE_REGEX = /^(?:\+1[-.\s]?)?868[-.\s]?\d{3}[-.\s]?\d{4}$/;
+const TT_PHONE_REGEX = /^\+?[0-9\s\-().]{7,20}$/;
 
 export default function AdminDashboard() {
   const { data: stats, loading, error } = useFetch('/dashboard/admin');
@@ -24,7 +24,7 @@ export default function AdminDashboard() {
     setMsg('');
     setErr('');
     if (!form.name.trim() || !form.email.trim() || !TT_PHONE_REGEX.test(form.phone.trim())) {
-      setErr('Provide a valid name, email, and Trinidad & Tobago phone number (868-XXX-XXXX).');
+      setErr('Provide a valid name, email, and phone number (868-XXX-XXXX).');
       return;
     }
     try {

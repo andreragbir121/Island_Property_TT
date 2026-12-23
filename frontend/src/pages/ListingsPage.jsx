@@ -86,7 +86,7 @@ export default function ListingsPage() {
     fetchListings(1, empty);
   }
 
-  async function handleApply(unitId) {
+  async function handleApply(unitId, isHouse) {
     if (!isAuthenticated) {
       navigate('/login');
       return;
@@ -96,7 +96,9 @@ export default function ListingsPage() {
     try {
       await api.post('/applications', {
         unitId,
-        message: 'I am interested in renting this unit.',
+        message: isHouse
+          ? 'I am interested in renting this house.'
+          : 'I am interested in renting this unit.',
       });
       setMessage('Application submitted successfully.');
     } catch (err) {
@@ -207,32 +209,34 @@ export default function ListingsPage() {
       ) : (
         <>
           <div className="grid">
-            {listings.map((unit) => (
-              <article key={unit._id} className="card">
-                <span className="badge">{unit.propertyId?.region || 'T&T'}</span>
-                <h2 style={{ marginTop: '8px' }}>
-                  {unit.propertyId?.name || 'Property'} : Unit {unit.unitNumber}
-                </h2>
-                <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '8px' }}>
-                  {unit.propertyId?.address}
-                </p>
-                <p style={{ fontSize: '0.92rem', marginBottom: '6px' }}>
-                  {unit.propertyId?.type} • {unit.bedrooms} Bed • {unit.bathrooms} Bath
-                </p>
-                <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '12px' }}>
-                  TTD ${Number(unit.monthlyRent).toLocaleString()} / month
-                </p>
-
-                {(!isAuthenticated || user?.role === 'Tenant') && (
-                  <button
-                    className="btn btn-sm"
-                    onClick={() => handleApply(unit._id)}
-                  >
-                    {isAuthenticated ? 'Apply for Unit' : 'Login to Apply'}
-                  </button>
-                )}
-              </article>
-            ))}
+            {listings.map((unit) => {
+              const isHouse = unit.propertyId?.type === 'House';
+              return (
+                <article
+                key={unit._id}
+                className="card"
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  height: '100%',
+                  }}>
+                    <div>
+                      <span className="badge">{unit.propertyId?.region || 'T&T'}</span>
+                      <h2 style={{ marginTop: '8px' }}>
+                        {isHouse ? unit.propertyId?.name || 'House' : `${unit.propertyId?.name || 'Property'} : Unit ${unit.unitNumber}`}
+                      </h2>
+                      
+                      <p style={{ color: 'var(--text-muted)', fontSize: '0.9rem', marginBottom: '8px' }}>{unit.propertyId?.address}</p>
+                      <p style={{ fontSize: '0.92rem', marginBottom: '6px' }}>{unit.propertyId?.type} • {unit.bedrooms} Bed • {unit.bathrooms} Bath </p>
+                    </div>
+                    
+                    <div style={{ marginTop: 'auto', paddingTop: '12px' }}>
+                      <p style={{ fontSize: '1.1rem', fontWeight: 700, color: 'var(--primary)', marginBottom: '12px' }}> TTD ${Number(unit.monthlyRent).toLocaleString()} / month</p>
+                      (!isAuthenticated || user?.role === 'Tenant') && (
+                        <button className="btn btn-sm"onClick={() => handleApply(unit._id, isHouse)}>
+                          {isAuthenticated ? isHouse ? 'Apply for House' : 'Apply for Unit' : 'Login to Apply'} </button> )}</div> </article>
+              );
+            })}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '20px' }}>

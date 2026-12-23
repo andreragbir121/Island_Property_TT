@@ -27,6 +27,9 @@ export default function ManagerDashboard() {
     region: 'Port of Spain',
     type: 'Apartment',
     description: '',
+    bedrooms: 3,
+    bathrooms: 2,
+    monthlyRent: '',
   });
   const [unitForm, setUnitForm] = useState({
     propertyId: '',
@@ -55,11 +58,38 @@ export default function ManagerDashboard() {
       setErr('Property name and address are required.');
       return;
     }
+    if (propForm.type === 'House' && Number(propForm.monthlyRent) <= 0) {
+      setErr('Enter a positive monthly rent for the house.');
+      return;
+    }
     try {
-      await api.post('/properties', propForm);
-      setPropForm({ name: '', address: '', region: 'Port of Spain', type: 'Apartment', description: '' });
+      const payload = {
+        name: propForm.name.trim(),
+        address: propForm.address.trim(),
+        region: propForm.region,
+        type: propForm.type,
+        description: propForm.description,
+      };
+      if (propForm.type === 'House') {
+        payload.bedrooms = Number(propForm.bedrooms);
+        payload.bathrooms = Number(propForm.bathrooms);
+        payload.monthlyRent = Number(propForm.monthlyRent);
+      }
+
+      await api.post('/properties', payload);
+      setPropForm({
+        name: '',
+        address: '',
+        region: 'Port of Spain',
+        type: 'Apartment',
+        description: '',
+        bedrooms: 3,
+        bathrooms: 2,
+        monthlyRent: '',
+      });
       setMsg('Property created.');
       refetchProps();
+      refetchUnits();
       refetch();
     } catch (e2) {
       setErr(e2.response?.data?.error || 'Could not create property.');
@@ -73,6 +103,7 @@ export default function ManagerDashboard() {
       await api.delete(`/properties/${id}`);
       setMsg('Property deleted.');
       refetchProps();
+      refetchUnits();
       refetch();
     } catch (e2) {
       setErr(e2.response?.data?.error || 'Could not delete property.');
@@ -299,6 +330,42 @@ export default function ManagerDashboard() {
                   {PROPERTY_TYPES.map((t) => <option key={t} value={t}>{t}</option>)}
                 </select>
               </div>
+
+              {propForm.type === 'House' && (
+                <>
+                  <div className="form-group">
+                    <label>Bedrooms (0–10)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="10"
+                      value={propForm.bedrooms}
+                      onChange={(e) => setPropForm({ ...propForm, bedrooms: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Bathrooms (0–10)</label>
+                    <input
+                      type="number"
+                      min="0"
+                      max="10"
+                      value={propForm.bathrooms}
+                      onChange={(e) => setPropForm({ ...propForm, bathrooms: e.target.value })}
+                    />
+                  </div>
+                  <div className="form-group">
+                    <label>Monthly Rent (TTD)</label>
+                    <input
+                      type="number"
+                      min="0.01"
+                      step="0.01"
+                      value={propForm.monthlyRent}
+                      onChange={(e) => setPropForm({ ...propForm, monthlyRent: e.target.value })}
+                    />
+                  </div>
+                </>
+              )}
+
               <button type="submit" className="btn">Create Property</button>
             </form>
           </section>
@@ -436,14 +503,16 @@ export default function ManagerDashboard() {
                     <td>{new Date(l.startDate).toLocaleDateString()} – {new Date(l.endDate).toLocaleDateString()}</td>
                     <td>${Number(l.monthlyRent).toLocaleString()}</td>
                     <td><span className="badge">{l.status}</span></td>
-                    <td> <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
-                      {l.status === 'Draft' && (
-                        <button className="btn btn-sm" onClick={() => handleLeaseStatus(l._id, 'Active')}>Activate</button>
-                      )}
-                      {l.status === 'Active' && (
-                        <button className="btn btn-sm btn-danger" onClick={() => handleLeaseStatus(l._id, 'Terminated')}>Terminate</button>
-                      )}
-                    </div></td>
+                    <td>
+                      <div style={{ display: 'flex', gap: '6px', alignItems: 'center' }}>
+                        {l.status === 'Draft' && (
+                          <button className="btn btn-sm" onClick={() => handleLeaseStatus(l._id, 'Active')}>Activate</button>
+                        )}
+                        {l.status === 'Active' && (
+                          <button className="btn btn-sm btn-danger" onClick={() => handleLeaseStatus(l._id, 'Terminated')}>Terminate</button>
+                        )}
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
