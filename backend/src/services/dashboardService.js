@@ -7,65 +7,162 @@ import Payment from '../models/Payment.js';
 import MaintenanceRequest from '../models/MaintenanceRequest.js';
 
 export async function getDashboardSummary(user) {
-  if (user.role === 'Administrator') {
-    const [ totalUsers, totalProperties, totalUnits, vacantUnits, activeLeases, pendingApplications, openMaintenance,paymentAgg,] = 
-    await Promise.all([
+ if (user.role === 'Administrator') {
+    const currentPeriod = new Date().toISOString().slice(0, 7); 
+    const now = new Date();
+    const in60Days = new Date();
+    in60Days.setDate(in60Days.getDate() + 60);
+
+    const [
+      totalUsers,
+      totalProperties,
+      units,
+      leases,
+      pendingApplications,
+      openMaintenance,
+      allPaymentsAgg,
+      monthPayments,
+    ] = await Promise.all([
       User.countDocuments(),
       Property.countDocuments(),
-      Unit.countDocuments(),
-      Unit.countDocuments({ status: 'Vacant' }),
-      Lease.countDocuments({ status: 'Active' }),
+      Unit.find().select('_id status'),
+      Lease.find({ status: 'Active' }).select('_id monthlyRent endDate'),
       Application.countDocuments({ status: { $in: ['Submitted', 'Under review'] } }),
-      MaintenanceRequest.countDocuments({ status: { $in: ['Open', 'In Progress'] } }),
+      MaintenanceRequest.countDocuments({ status: { $in: ['Open', 'Assigned', 'In progress'] } }),
       Payment.aggregate([
         { $match: { isVoided: false } },
         { $group: { _id: null, totalCollected: { $sum: '$amount' } } },
       ]),
+      Payment.find({ period: currentPeriod, isVoided: false }).select('leaseId amount'),
     ]);
+
+    const totalUnits = units.length;
+    const vacantUnits = units.filter((u) => u.status === 'Vacant').length;
+    const occupiedUnits = units.filter((u) => u.status === 'Occupied').length;
+    const occupancyRate = totalUnits
+      ? Math.round((occupiedUnits / totalUnits) * 100)
+      : 0;
+
+    // Group current month payments by leaseId
+    const paidByLease = {};
+    let rentCollected = 0;
+    for (const p of monthPayments) {
+      const id = p.leaseId.toString();
+      paidByLease[id] = (paidByLease[id] || 0) + Number(p.amount || 0);
+      rentCollected += Number(p.amount || 0);
+    }
+
+    let rentDue = 0;
+    let overdueLeases = 0;
+    let endingIn60Days = 0;
+
+    for (const l of leases) {
+      const monthly = Number(l.monthlyRent || 0);
+      const paid = paidByLease[l._id.toString()] || 0;
+      rentDue += monthly;
+      if (monthly - paid > 0) overdueLeases++;
+      if (l.endDate && l.endDate >= now && l.endDate <= in60Days) {
+        endingIn60Days++;
+      }
+    }
 
     return {
       totalUsers,
       totalProperties,
       totalUnits,
       vacantUnits,
-      activeLeases,
+      activeLeases: leases.length,
+      occupancyRate,
       pendingApplications,
       openMaintenance,
-      totalCollected: paymentAgg[0]?.totalCollected || 0,
+      rentCollected,
+      rentDue,
+      overdueLeases,
+      endingIn60Days,
+      totalCollected: allPaymentsAgg[0]?.totalCollected || 0,
     };
   }
 
-  if (user.role === 'Property Manager') {
+if (user.role === 'Property Manager') {
     const props = await Property.find({ managerId: user._id }).select('_id');
     const propIds = props.map((p) => p._id);
     const units = await Unit.find({ propertyId: { $in: propIds } }).select('_id status');
     const unitIds = units.map((u) => u._id);
-    const leases = await Lease.find({ unitId: { $in: unitIds } }).select('_id status');
+
+    const leases = await Lease.find({ unitId: { $in: unitIds } })
+      .populate('tenantId', 'name email')
+      .populate('unitId', 'unitNumber')
+      .select('_id status monthlyRent tenantId unitId');
     const leaseIds = leases.map((l) => l._id);
 
-    const [pendingApplications, openMaintenance, paymentAgg] = await Promise.all([
+    const currentPeriod = new Date().toISOString().slice(0, 7); // e.g., '2026-12'
+
+    const [pendingApplications, openMaintenance, allPaymentsAgg, monthPayments] = await Promise.all([
       Application.countDocuments({
         unitId: { $in: unitIds },
         status: { $in: ['Submitted', 'Under review'] },
       }),
       MaintenanceRequest.countDocuments({
         unitId: { $in: unitIds },
-        status: { $in: ['Open', 'In Progress'] },
+        status: { $in: ['Open', 'In progress'] },
       }),
       Payment.aggregate([
         { $match: { leaseId: { $in: leaseIds }, isVoided: false } },
         { $group: { _id: null, totalCollected: { $sum: '$amount' } } },
       ]),
+      Payment.find({
+        leaseId: { $in: leaseIds },
+        period: currentPeriod,
+        isVoided: false,
+      }).select('leaseId amount'),
     ]);
+
+    const activeLeasesList = leases.filter((l) => l.status === 'Active');
+    const occupiedUnits = units.filter((u) => u.status === 'Occupied').length;
+    const occupancyRate = units.length
+      ? Math.round((occupiedUnits / units.length) * 100)
+      : 0;
+
+    // Group current month payments by leaseId
+    const paidByLease = {};
+    let rentCollected = 0;
+    for (const p of monthPayments) {
+      const id = p.leaseId.toString();
+      paidByLease[id] = (paidByLease[id] || 0) + Number(p.amount || 0);
+      rentCollected += Number(p.amount || 0);
+    }
+
+    // Calculate rent due and overdue tenants for current month
+    let rentDue = 0;
+    const overdueTenants = [];
+    for (const l of activeLeasesList) {
+      const monthly = Number(l.monthlyRent || 0);
+      const paid = paidByLease[l._id.toString()] || 0;
+      const balance = Math.max(0, monthly - paid);
+      rentDue += monthly;
+      if (balance > 0) {
+        overdueTenants.push({
+          tenantName: l.tenantId?.name || 'Tenant',
+          unitNumber: l.unitId?.unitNumber || '',
+          period: currentPeriod,
+          balance,
+        });
+      }
+    }
 
     return {
       totalProperties: props.length,
       totalUnits: units.length,
       vacantUnits: units.filter((u) => u.status === 'Vacant').length,
-      activeLeases: leases.filter((l) => l.status === 'Active').length,
+      activeLeases: activeLeasesList.length,
+      occupancyRate,
       pendingApplications,
       openMaintenance,
-      totalCollected: paymentAgg[0]?.totalCollected || 0,
+      rentCollected,
+      rentDue,
+      overdueLeases: overdueTenants.length,
+      overdueTenants,
+      totalCollected: allPaymentsAgg[0]?.totalCollected || 0,
     };
   }
 
@@ -99,7 +196,7 @@ export async function getDashboardSummary(user) {
     payments,
     maintenanceRequests,
     openMaintenance: maintenanceRequests.filter((m) =>
-      ['Open', 'In Progress'].includes(m.status)
+      ['Open', 'Assigned', 'In progress'].includes(m.status)
     ).length,
   };
 }

@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-export const REGIONS = ['Port of Spain', 'San Fernando', 'Chaguanas', 'Arima', 'Tobago'];
+export const REGIONS = ['Port of Spain', 'San Fernando', 'Siparia', 'Chaguanas', 'Point Fortin', 'Princes Town', 'Diego Martin', 'Arima', 'Tobago'];
 export const PROPERTY_TYPES = ['Apartment', 'House', 'Townhouse', 'Commercial'];
 
 const propertySchema = new mongoose.Schema(
