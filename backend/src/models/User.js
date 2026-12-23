@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
 import bcrypt from 'bcryptjs';
 
-const TT_PHONE_REGEX = /^(?:\+1[-.\s]?)?868[-.\s]?\d{3}[-.\s]?\d{4}$/;
+const PHONE_REGEX = /^\+?[0-9\s\-().]{7,20}$/;
 
 const userSchema = new mongoose.Schema(
   {
@@ -24,7 +24,7 @@ const userSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Phone number is required'],
       trim: true,
-      match: [TT_PHONE_REGEX, 'Use a valid Trinidad & Tobago phone number (e.g., 868-555-1234)'],
+      match: [PHONE_REGEX, 'Please enter a valid phone number'],
     },
     password: {
       type: String,

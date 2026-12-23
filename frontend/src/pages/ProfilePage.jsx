@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
-const TT_PHONE_REGEX = /^(?:\+1[-.\s]?)?868[-.\s]?\d{3}[-.\s]?\d{4}$/;
+const PHONE_REGEX = /^\+?[0-9\s\-().]{7,20}$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 export default function ProfilePage() {
@@ -49,8 +49,8 @@ export default function ProfilePage() {
       setProfileErr('Name must be at least 2 characters.');
       return;
     }
-    if (!TT_PHONE_REGEX.test(profile.phone.trim())) {
-      setProfileErr('Enter a valid Trinidad & Tobago phone number (e.g., 868-555-1234).');
+    if (!PHONE_REGEX.test(profile.phone.trim())) {
+      setProfileErr('Enter a valid phone number (e.g., 868-555-1234).');
       return;
     }
 

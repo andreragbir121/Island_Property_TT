@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
-const TT_PHONE_REGEX = /^(?:\+1[-.\s]?)?868[-.\s]?\d{3}[-.\s]?\d{4}$/;
+const PHONE_REGEX = /^\+?[0-9\s\-().]{7,20}$/;
 const PASSWORD_REGEX = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d).{8,}$/;
 
 export default function RegisterPage() {
@@ -26,8 +26,8 @@ export default function RegisterPage() {
     const next = {};
     if (form.name.trim().length < 2) next.name = 'Name must be at least 2 characters.';
     if (!/\S+@\S+\.\S+/.test(form.email.trim())) next.email = 'Enter a valid email address.';
-    if (!TT_PHONE_REGEX.test(form.phone.trim())) {
-      next.phone = 'Use a valid Trinidad & Tobago number (e.g., 868-555-1234).';
+    if (!PHONE_REGEX.test(form.phone.trim())) {
+      next.phone = 'Use a valid phone number (e.g., 868-555-1234).';
     }
     if (!PASSWORD_REGEX.test(form.password)) {
       next.password = 'At least 8 characters with uppercase, lowercase, and a number.';
