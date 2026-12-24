@@ -48,38 +48,45 @@ export async function updateApplicationStatus(applicationId, { status }, reviewe
   const application = await Application.findById(applicationId);
   if (!application) throw createError('Application not found', 404);
 
+  if (status === 'Approved') {
+    const unit = await Unit.findById(application.unitId);
+    if (!unit) throw createError('Unit not found', 404);
+
+    const existingLease = await Lease.findOne({
+      unitId: application.unitId,
+      status: 'Active',
+    });
+
+    if (existingLease || unit.status !== 'Vacant') {
+      throw createError(
+        'Cannot approve application: this unit already has an active lease or is occupied.',
+        409
+      );
+    }
+
+    const startDate = new Date();
+    const endDate = new Date();
+    endDate.setFullYear(endDate.getFullYear() + 1);
+
+    await Lease.create({
+      unitId: application.unitId,
+      tenantId: application.tenantId,
+      startDate,
+      endDate,
+      monthlyRent: unit.monthlyRent ?? unit.rent,
+      status: 'Active',
+    });
+
+    unit.status = 'Occupied';
+    await unit.save();
+  }
+
   application.status = status;
   if (reviewerId) {
     application.reviewedBy = reviewerId;
     application.reviewedAt = new Date();
   }
   await application.save();
-
-  if (status === 'Approved') {
-    const unit = await Unit.findById(application.unitId);
-    const existingLease = await Lease.findOne({
-      unitId: application.unitId,
-      status: 'Active',
-    });
-
-    if (unit && !existingLease) {
-      const startDate = new Date();
-      const endDate = new Date();
-      endDate.setFullYear(endDate.getFullYear() + 1);
-
-      await Lease.create({
-        unitId: application.unitId,
-        tenantId: application.tenantId,
-        startDate,
-        endDate,
-        monthlyRent: unit.monthlyRent ?? unit.rent,
-        status: 'Active',
-      });
-
-      unit.status = 'Occupied';
-      await unit.save();
-    }
-  }
 
   return application;
 }
